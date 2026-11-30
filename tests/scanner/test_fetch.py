@@ -98,3 +98,47 @@ def test_earnings_unknown_is_nat():
     assert pd.isna(s["NONE"])
     assert s["OK"] == pd.Timestamp(future.date())
     assert s["OK"].tzinfo is None
+
+
+def test_collect_retries_rate_limits_then_gives_up():
+    from scanner.fetch import RATE_LIMIT_WAITS, _collect
+
+    class YFRateLimitError(Exception):
+        pass
+
+    calls = {"A": 0, "B": 0}
+    waits = []
+
+    def row(t):
+        calls[t] += 1
+        if t == "A" and calls[t] < 3:
+            raise YFRateLimitError("Too Many Requests")
+        if t == "B":
+            raise YFRateLimitError("Too Many Requests")
+        return {"x": 1}
+
+    calls["C"] = 0
+
+    def row2(t):
+        if t == "C":
+            calls["C"] += 1
+            raise YFRateLimitError("Too Many Requests")
+        return row(t)
+
+    rows = _collect(["A", "B", "C"], lambda t: t, row2, {"x": None}, "test", sleep=waits.append)
+    assert rows == {"A": {"x": 1}, "B": {"x": None}, "C": {"x": None}}
+    assert calls == {"A": 3, "B": len(RATE_LIMIT_WAITS) + 1, "C": 1}  # C: no more retries
+    assert waits == list(RATE_LIMIT_WAITS[:2]) + list(RATE_LIMIT_WAITS)
+
+
+def test_collect_does_not_retry_other_errors():
+    from scanner.fetch import _collect
+
+    calls = []
+
+    def row(t):
+        calls.append(t)
+        raise KeyError("boom")
+
+    rows = _collect(["A"], lambda t: t, row, None, "test", sleep=lambda s: None)
+    assert rows == {"A": None} and calls == ["A"]

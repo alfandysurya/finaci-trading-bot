@@ -183,6 +183,11 @@ def build_snapshot(cfg: dict, as_of: pd.Timestamp, fetchers: Fetchers,
         row["next_earnings"] = _clean(r.get("next_earnings"))
         rows.append(row)
 
+    def known(cols):
+        return int(sum(any(r.get(c) is not None for c in cols) for r in rows))
+
+    coverage = {"stocks": len(rows), "fundamentals": known(["pe", "ev_ebitda", "fcf_yield"]),
+                "analyst": known(ANALYST_COLS), "earnings_date": known(["next_earnings"])}
     data_through = max((_day(df.index[-1]) for df in uni_prices.values()), default=as_of)
     now = pd.Timestamp.now(tz="UTC") if now is None else now
     return {
@@ -194,6 +199,7 @@ def build_snapshot(cfg: dict, as_of: pd.Timestamp, fetchers: Fetchers,
         "config": {k: cfg[k] for k in ("universe", "gates", "sizing", "profiles", "toggles")}
                   | {"start_equity": cfg["paper_account"]["start_equity"]},
         "universe_size": len(tickers),
+        "coverage": coverage,
         "rejects": {t: rejects[t] for t in sorted(rejects)},
         "rows": rows,
         "closes": _closes(prices, eligible + ([BENCHMARK] if BENCHMARK in prices else [])),

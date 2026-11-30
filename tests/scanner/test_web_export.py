@@ -61,6 +61,9 @@ def test_snapshot_shape_and_no_lookahead(prices):
     assert len(snap["closes"]["dates"]) == CHART_BARS
     assert BENCHMARK in snap["closes"]["series"]
     assert BENCHMARK not in {r["ticker"] for r in snap["rows"]}
+    cov = snap["coverage"]
+    assert cov["stocks"] == len(snap["rows"]) == cov["fundamentals"] == cov["analyst"]
+    assert cov["earnings_date"] == 0
 
 
 def test_reference_matches_weekly_scoring(prices):

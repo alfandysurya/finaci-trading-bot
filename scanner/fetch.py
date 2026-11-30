@@ -1,6 +1,7 @@
 """Thin yfinance adapters returning plain DataFrames/Series with fixed schemas."""
 from __future__ import annotations
 
+import time
 from typing import Any, Callable
 
 import numpy as np
@@ -92,15 +93,37 @@ def _next_earnings(tk) -> pd.Timestamp:
     return min(future) if future else pd.NaT
 
 
-def _collect(tickers, ticker_factory, row_fn, empty_row, label):
+RATE_LIMIT_WAITS = (20, 60, 120)  # seconds to wait before each retry after a rate limit
+
+
+def _rate_limited(exc: Exception) -> bool:
+    return "ratelimit" in type(exc).__name__.lower() or "too many requests" in str(exc).lower()
+
+
+def _collect(tickers, ticker_factory, row_fn, empty_row, label, sleep=time.sleep):
+    """Call row_fn per ticker. A rate limit (Yahoo's YFRateLimitError) waits and retries
+    the same ticker; any other error, or a limit that outlasts the retries, leaves that
+    ticker's row empty so one bad ticker never aborts the batch. Once a limit outlasts
+    the retries, later tickers are not retried, so a long outage cannot stall the run."""
     make = _default_factory(ticker_factory)
     rows = {}
+    retries = len(RATE_LIMIT_WAITS)
     for t in tickers:
-        try:
-            rows[t] = row_fn(make(t))
-        except Exception as exc:  # one bad ticker must not abort the batch
-            print(f"[fetch] {label} failed for {t}: {type(exc).__name__}: {exc}")
-            rows[t] = empty_row
+        for attempt in range(retries + 1):
+            try:
+                rows[t] = row_fn(make(t))
+                break
+            except Exception as exc:
+                if _rate_limited(exc) and attempt < retries:
+                    print(f"[fetch] {label} rate limited at {t}; waiting "
+                          f"{RATE_LIMIT_WAITS[attempt]}s")
+                    sleep(RATE_LIMIT_WAITS[attempt])
+                    continue
+                if _rate_limited(exc):
+                    retries = 0
+                print(f"[fetch] {label} failed for {t}: {type(exc).__name__}: {exc}")
+                rows[t] = empty_row
+                break
     return rows
 
 
