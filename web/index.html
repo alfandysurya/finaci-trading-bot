@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>US Stock Scanner</title>
-  <meta name="description" content="A paper-only scanner that ranks liquid S&P 500 stocks on technical, fundamental, analyst sentiment and risk scores, then sizes each pick with an ATR stop. Runs in your browser on the latest scan.">
+  <title>Automated US Stock Screener</title>
+  <meta name="description" content="Scores the S&amp;P 500 and picks three stocks to watch. Paper only.">
   <link rel="stylesheet" href="style.css?v=1">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231e3058'/%3E%3Cpath d='M7 21l6-6 4 4 8-9' fill='none' stroke='white' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
   <script>try { var t = localStorage.getItem('portfolio-theme'); if (t === 'light' || t === 'dark') document.documentElement.setAttribute('data-theme', t); } catch (e) {}</script>
@@ -12,7 +12,7 @@
 <body>
   <header class="top">
     <div class="hwrap">
-      <a class="name" href="https://claude.ai/artifact/GcJCfPrwP7u17Cj7MrTBVv">Alfandy Surya</a>
+      <a class="name" href="https://alfandysurya.github.io/">Alfandy Surya</a>
       <div class="hdr-right">
         <nav aria-label="Sections">
           <ul>
@@ -20,7 +20,7 @@
             <li class="opt"><a href="#ranking">Ranking</a></li>
             <li class="opt"><a href="#method">Method</a></li>
             <li class="opt"><a href="#results">Results</a></li>
-            <li class="opt"><a href="https://claude.ai/artifact/GcJCfPrwP7u17Cj7MrTBVv">Portfolio</a></li>
+            <li class="opt"><a href="https://alfandysurya.github.io/">Portfolio</a></li>
           </ul>
         </nav>
         <button id="theme" class="theme-switch" type="button" role="switch" aria-checked="false" aria-label="Dark mode">
@@ -37,23 +37,23 @@
   <main id="top">
     <section class="intro wrap">
       <svg id="hero-bg" class="hero-bg" aria-hidden="true"></svg>
-      <h1>Weekly US Stock Scanner</h1>
-      <p class="lead">Every week it scores the liquid S&amp;P 500 on trend, value, analyst sentiment and risk, keeps the top three, and sizes each one so a stop-out costs 1% of the account. The same rules run here in your browser, so you can change the weights and watch the picks move.</p>
+      <h1>Automated US Stock Screener</h1>
+      <p class="lead">Scores the S&amp;P 500 and picks three stocks to watch. Move the weights and the picks update.</p>
       <div class="links">
         <a class="btn" href="#scanner">Try it</a>
         <a class="btn ghost" href="https://github.com/alfandysurya/finaci-trading-bot" target="_blank" rel="noopener">
           <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .3a12 12 0 0 0-3.8 23.4c.6.1.8-.3.8-.6v-2c-3.3.7-4-1.6-4-1.6-.6-1.4-1.4-1.8-1.4-1.8-1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.8 1.3 3.5 1 0-.8.4-1.3.7-1.6-2.7-.3-5.5-1.3-5.5-5.9 0-1.3.5-2.4 1.2-3.2 0-.3-.5-1.5.2-3.2 0 0 1-.3 3.3 1.2a11.5 11.5 0 0 1 6 0C17.3 4.7 18.3 5 18.3 5c.7 1.7.2 2.9.1 3.2.8.8 1.2 1.9 1.2 3.2 0 4.6-2.8 5.6-5.5 5.9.4.4.8 1.1.8 2.2v3.3c0 .3.2.7.8.6A12 12 0 0 0 12 .3"/></svg>
           View repo</a>
-        <a class="btn ghost" href="https://claude.ai/artifact/GcJCfPrwP7u17Cj7MrTBVv">← Back to portfolio</a>
+        <a class="btn ghost" href="https://alfandysurya.github.io/#projects">← Back to portfolio</a>
       </div>
       <ul class="tags" id="tags">
-        <li class="tag">Python</li><li class="tag">pandas</li><li class="tag">yfinance</li><li class="tag">GitHub Actions</li><li class="tag">Telegram bot</li><li class="tag warn">Paper only</li>
+        <li class="tag">Python</li><li class="tag">JavaScript</li><li class="tag">GitHub Actions</li><li class="tag warn">Paper only</li>
       </ul>
     </section>
 
     <section id="scanner" class="block">
       <div class="wrap">
-        <div class="sec-head"><h2>This week's picks</h2><p>Change the profile, indicators or weights. Scoring, gates and sizing match the Python scanner exactly.</p></div>
+        <div class="sec-head"><h2>This week's picks</h2></div>
         <div class="app">
           <div class="ctl" id="ctl">
             <div>
@@ -71,17 +71,17 @@
             <div class="field">
               <h3><label for="equity">Account size</label></h3>
               <div class="money"><span>$</span><input id="equity" type="number" inputmode="decimal" min="100" step="100" value="1000"></div>
-              <p class="note">Risk 1% per trade, stop 2 × ATR below the close, at most 20% in one stock, $30 minimum order.</p>
+              <p class="note">Each trade risks 1% of this.</p>
             </div>
             <div class="ctl-foot"><span class="mode" id="mode">Balanced</span><button class="more-btn" id="reset" type="button">Reset</button></div>
           </div>
 
           <div class="res">
-            <div class="res-head"><h3 id="res-title">Top 3</h3><span class="asof" id="asof">Loading the latest scan…</span></div>
+            <div class="res-head"><h3 id="res-title">Top 3</h3><span class="asof" id="asof">Loading…</span></div>
             <div class="picks" id="picks" aria-live="polite"></div>
             <div class="chart" id="chart">
               <div class="chart-h"><b id="ch-title">&nbsp;</b>
-                <div class="legend"><span><i style="--c:var(--accent-2)"></i>Close</span><span><i class="dash" style="--c:var(--g-sent)"></i>50-day average</span><span><i class="dash" style="--c:var(--down)"></i>Stop</span><span><i style="--c:var(--muted)"></i>SPY, same start</span></div>
+                <div class="legend"><span><i style="--c:var(--accent-2)"></i>Price</span><span><i class="dash" style="--c:var(--g-sent)"></i>50-day avg</span><span><i class="dash" style="--c:var(--down)"></i>Stop</span><span><i style="--c:var(--muted)"></i>SPY</span></div>
               </div>
               <div class="fig" id="fig"><svg id="ch" role="img" aria-label="Six-month price chart for the selected stock"></svg></div>
             </div>
@@ -92,23 +92,23 @@
 
     <section id="ranking" class="block">
       <div class="wrap">
-        <div class="sec-head"><h2>From the S&amp;P 500 to three</h2><p>Each stock has to pass liquidity and trend checks before it is scored. Scores are percentile ranks among the stocks that pass.</p></div>
+        <div class="sec-head"><h2>How the three were chosen</h2></div>
         <div class="split">
           <figure class="panel" style="margin:0">
-            <h3>The funnel</h3>
+            <h3>Filter</h3>
             <div class="funnel" id="funnel"></div>
             <div class="drops" id="drops"></div>
           </figure>
           <div class="panel">
-            <div class="res-head"><h3>Every scored stock</h3><span class="asof" id="rk-count"></span></div>
-            <label class="search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="q" type="search" placeholder="Search a ticker, company or sector" aria-label="Search the ranking" autocomplete="off"></label>
+            <div class="res-head"><h3>Ranking</h3><span class="asof" id="rk-count"></span></div>
+            <label class="search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="q" type="search" placeholder="Search a stock" aria-label="Search the ranking" autocomplete="off"></label>
             <div class="tbl-wrap">
               <table class="rank">
                 <thead><tr><th class="r">#</th><th>Ticker</th><th class="hide-s">Company</th><th class="hide-s">Sector</th><th class="r">Score</th><th>Mix</th><th class="r">3 months</th></tr></thead>
                 <tbody id="rk"></tbody>
               </table>
             </div>
-            <div class="tbl-foot"><span id="rk-note">Tap a row to chart it.</span><button class="more-btn" id="more" type="button">Show all</button></div>
+            <div class="tbl-foot"><span id="rk-note"></span><button class="more-btn" id="more" type="button">Show all</button></div>
           </div>
         </div>
       </div>
@@ -116,73 +116,38 @@
 
     <section id="method" class="block">
       <div class="wrap">
-        <div class="sec-head"><h2>How a stock is scored</h2><p>Four group scores, each 0 to 100, blended with the profile's weights.</p></div>
+        <div class="sec-head"><h2>How it scores</h2></div>
         <div class="cards4">
-          <article class="mcard" style="--c:var(--g-tech)"><h3>Technical</h3><p>Is the trend healthy without being stretched?</p><ul><li>Close vs 50-day average</li><li>RSI(14) nearest 55</li><li>MACD histogram</li><li>20 vs 60-day volume</li></ul></article>
-          <article class="mcard" style="--c:var(--g-fund)"><h3>Fundamental</h3><p>Is it cheap for what it earns?</p><ul><li>Lower trailing P/E</li><li>Lower EV/EBITDA</li><li>Higher free-cash-flow yield</li></ul></article>
-          <article class="mcard" style="--c:var(--g-sent)"><h3>Sentiment</h3><p>What do analysts think, and is it improving?</p><ul><li>Recommendation mean</li><li>Gap to mean target price</li><li>Change in buy share over 3 months</li></ul></article>
-          <article class="mcard" style="--c:var(--g-risk)"><h3>Risk</h3><p>Rewards calmer stocks, always on.</p><ul><li>Lower 20-day volatility</li><li>Lower ATR as % of price</li><li>Smaller drawdown from the 1-year high</li></ul></article>
+          <article class="mcard" style="--c:var(--g-tech)"><h3>Technical</h3><p>Healthy trend, not overheated.</p></article>
+          <article class="mcard" style="--c:var(--g-fund)"><h3>Fundamental</h3><p>Cheap for what it earns.</p></article>
+          <article class="mcard" style="--c:var(--g-sent)"><h3>Sentiment</h3><p>Analysts like it, and more each month.</p></article>
+          <article class="mcard" style="--c:var(--g-risk)"><h3>Risk</h3><p>Calmer prices score higher.</p></article>
         </div>
         <div class="rules">
-          <div><h3 style="font-size:18px;margin-bottom:12px">Checks before scoring</h3>
-            <ul id="gates-list">
-              <li>Price above $5 and above $50M traded a day over 20 days</li>
-              <li>Close above its 200-day average</li>
-              <li>Positive 3-month return</li>
-              <li>No earnings report in the next 5 trading days</li>
-              <li>Fresh data (last bar within 5 days)</li>
-              <li>At most 2 picks from one sector</li>
-            </ul></div>
-          <div><h3 style="font-size:18px;margin-bottom:12px">Sizing and exits</h3>
-            <ul>
-              <li>Stop = close − 2 × ATR(14)</li>
-              <li>Shares = 1% of the account ÷ (entry − stop), capped at 20% of the account</li>
-              <li>Total open risk at most 5%; new buys pause at −20% from the peak</li>
-              <li>Paper entry fills at Monday's open; positions close at the stop or after 8 weeks</li>
-            </ul></div>
+          <ul>
+            <li>Only stocks above their 200-day average and up over 3 months</li>
+            <li>No earnings report in the next 5 days</li>
+            <li>At most 2 picks from one sector</li>
+          </ul>
+          <ul>
+            <li>Stop: 2 × ATR below the price</li>
+            <li>Size: 1% risk per trade, at most 20% in one stock</li>
+            <li>Weekly picks go to Telegram and a paper record</li>
+          </ul>
         </div>
-        <ol class="flow">
-          <li><b>Scan</b><span>GitHub Actions downloads prices, fundamentals and analyst data every Sunday.</span></li>
-          <li><b>Pick</b><span>The top 3 go to Telegram with entry, stop, size and the reasons.</span></li>
-          <li><b>Track</b><span>A paper ledger follows each pick every weekday after the US close.</span></li>
-          <li><b>Record</b><span>Picks, scores and results are mirrored to Google Sheets and archived to Drive.</span></li>
-        </ol>
       </div>
     </section>
 
     <section id="results" class="block">
       <div class="wrap">
-        <div class="sec-head"><h2>What it has proven so far</h2><p>Nothing yet with real money, on purpose. The first rule tested lost to SPY on a fairer stock list, so it stays paper only.</p></div>
-        <div class="hl-cards">
-          <div class="hl"><b>23.3%</b><span>a year on today's 30 large caps, 2015 to 2026</span></div>
-          <div class="hl"><b>13.5%</b><span>a year for SPY buy and hold, same period</span></div>
-          <div class="hl"><b class="bad">10.9%</b><span>a year on the 2009 large caps, the bias check</span></div>
-          <div class="hl"><b>0.44%</b><span>cost per side, from Pluang's fee schedule</span></div>
+        <div class="sec-head"><h2>Results so far</h2></div>
+        <div class="hl-cards" style="grid-template-columns:repeat(3,minmax(0,1fr))">
+          <div class="hl"><b>13.5%</b><span>a year, SPY</span></div>
+          <div class="hl"><b>23.3%</b><span>a year, today's large caps</span></div>
+          <div class="hl"><b class="bad">10.9%</b><span>a year, 2009's large caps</span></div>
         </div>
-        <div class="figs">
-          <figure class="panel" style="margin:0">
-            <h3>Backtest after costs</h3>
-            <div class="tbl-wrap"><table class="val">
-              <thead><tr><th>Portfolio</th><th class="r">CAGR</th><th class="r">Sharpe</th><th class="r">Max drawdown</th></tr></thead>
-              <tbody>
-                <tr class="base"><td>SPY buy and hold</td><td class="r">13.5%</td><td class="r">0.81</td><td class="r">−33.7%</td></tr>
-                <tr><td>Today's large caps</td><td class="r">23.3%</td><td class="r">1.13</td><td class="r">−25.7%</td></tr>
-                <tr><td>2009 large caps</td><td class="r">10.9%</td><td class="r">0.68</td><td class="r">−27.2%</td></tr>
-              </tbody>
-            </table></div>
-            <figcaption class="sub">Rule: hold when the 50-day average is above the 200-day, checked monthly, next-open fills. Real money needs a Sharpe above SPY on both lists. It passes on today's winners only, which is survivorship bias, so the gate says no.</figcaption>
-          </figure>
-          <figure class="panel" style="margin:0">
-            <h3>Release stages</h3>
-            <div class="stages" style="grid-template-columns:minmax(0,1fr) minmax(0,1fr)">
-              <div class="stage now"><span class="st">Now</span><b>Build check</b><span>Scanner, alerts, fees and records built, with 200+ automated tests.</span></div>
-              <div class="stage"><span class="st">Next</span><b>Paper validation</b><span>6 months and 30 closed trades, net ahead of SPY.</span></div>
-              <div class="stage"><span class="st">Later</span><b>Small live test</b><span>About 3 months of manual trades close to paper fills.</span></div>
-              <div class="stage"><span class="st">Later</span><b>Normal use</b><span>The full amount, only after the stages above pass.</span></div>
-            </div>
-          </figure>
-        </div>
-        <p class="credit" id="credit">Not financial advice. Nothing here places orders. Data from Yahoo Finance through yfinance, S&amp;P 500 list from Wikipedia.</p>
+        <p>A simple trend rule beat SPY only on stocks we already know became winners. On a fairer list it lost, so the screener stays paper only.</p>
+        <p class="credit">Backtest 2015 to 2026 after fees. Not financial advice. Data: Yahoo Finance.</p>
       </div>
     </section>
   </main>

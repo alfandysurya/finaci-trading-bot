@@ -79,13 +79,11 @@ function renderPicks() {
   if (!picks.length) { $('#picks').innerHTML = '<div class="empty" style="grid-column:1/-1">No stock passes the checks with these settings. Turn an indicator back on or pick another profile.</div>'; return; }
   $('#picks').innerHTML = picks.map((p, i) => {
     const s = p.size, ok = p.status === 'ok';
-    const why = p.why.map(([t, v]) => `<span>${TLABEL[t]} ${Math.round(v)}</span>`).join('');
     const skip = { below_minimum: `Skipped: the position would be under $${cfg.sizing.min_order}`, invalid: 'Skipped: no valid stop', open_risk_limit: 'Skipped: total open risk would pass 5%' }[p.status];
     return `<button type="button" class="pick" data-t="${esc(p.ticker)}" aria-pressed="${p.ticker === selected}">
       <div class="pk-top"><div><span class="pk-n">#${i + 1}</span><div class="pk-t">${esc(p.ticker)}</div><div class="pk-name">${esc(p.name || '')}</div><div class="pk-sec">${esc(p.sector)}</div></div>
         <div class="pk-score"><b>${Math.round(p.blend)}</b><span>score</span></div></div>
       ${gbars(p)}
-      <div class="why">${why}</div>
       ${ok ? `<dl class="trade" style="margin:0"><div><dt>Entry</dt><b>${usd(p.close)}</b></div><div><dt>Stop</dt><b>${usd(p.stop)}</b></div><div><dt>Buy</dt><b>${usd(s.value, 0)}</b></div></dl>` : `<p class="skip">${skip}</p>`}
     </button>`;
   }).join('');
@@ -109,7 +107,7 @@ function renderChart() {
   const dates = snap.closes.dates;
   const pick = result.picks.find((p) => p.ticker === row.ticker);
   const stop = pick ? pick.stop : +row.close - cfg.sizing.stop_atr_mult * +row.atr14;
-  $('#ch-title').textContent = `${row.ticker} · ${row.name || ''} · rank ${row.rank} · 3 months ${pct(+row.ret_63d)}`;
+  $('#ch-title').textContent = `${row.ticker} · ${row.name || ''}`;
   const W = fig.clientWidth, H = fig.clientHeight, narrow = W < 520;
   const m = { l: 6, r: narrow ? 50 : 64, t: 10, b: 22 };
   const pts = series.map((v, i) => [i, v]).filter(([, v]) => v !== null);
@@ -153,12 +151,12 @@ chartRO.observe(fig);
 // ------------------------------------------------------------------ funnel + table
 function renderFunnel() {
   const all = snap.universe_size, liquid = snap.rows.length, passed = result.ranked.length, picks = result.picks.length;
-  const steps = [['S&P 500 constituents', all], ['Liquid enough to trade', liquid], ['Pass trend and data checks', passed], ['Picked this week', picks]];
+  const steps = [['S&P 500', all], ['Easy to trade', liquid], ['Passed the checks', passed], ['Picked', picks]];
   $('#funnel').innerHTML = steps.map(([l, v], i) => `<div class="fn"><div class="fn-h"><span>${l}</span><b>${v}</b></div><div class="fn-bar${i === 3 ? ' last' : ''}" style="width:${Math.max(1.5, (v / all) * 100)}%"></div></div>`).join('');
   const counts = {};
   [...Object.values(snap.rejects), ...Object.values(result.rejected)].forEach((r) => { counts[r] = (counts[r] || 0) + 1; });
-  $('#drops').innerHTML = '<span class="grp-l">Why stocks were dropped</span>' + Object.entries(counts).sort((a, b) => b[1] - a[1]).map(([r, c]) => `<div class="drop"><span>${esc(REASON[r] || r)}</span><span>${c}</span></div>`).join('')
-    + (snap.coverage ? `<p class="note" style="margin-top:6px">Data found for the ${snap.coverage.stocks} liquid stocks: fundamentals ${snap.coverage.fundamentals}, analyst views ${snap.coverage.analyst}, next earnings date ${snap.coverage.earnings_date}. A missing value scores 0 in its group; an unknown earnings date does not block a pick.</p>` : '');
+  $('#drops').innerHTML = '<span class="grp-l">Dropped because</span>' + Object.entries(counts).sort((a, b) => b[1] - a[1]).map(([r, c]) => `<div class="drop"><span>${esc(REASON[r] || r)}</span><span>${c}</span></div>`).join('')
+    ;
 }
 
 function renderTable() {
@@ -175,7 +173,7 @@ function renderTable() {
   }).join('') : `<tr><td colspan="7" style="color:var(--muted);padding:16px 0;white-space:normal">${dropped(q)}</td></tr>`;
   $('#more').hidden = !!q || result.ranked.length <= 15;
   $('#more').textContent = showAll ? 'Show top 15' : `Show all ${result.ranked.length}`;
-  $('#rk-note').textContent = q ? `${total} match${total === 1 ? '' : 'es'}. Tap a row to chart it.` : 'Highlighted rows are this week’s picks. Tap a row to chart it.';
+  $('#rk-note').textContent = 'Tap a row to see its chart.';
 }
 
 // a search that misses the ranking says why the stock was dropped, if it was in the scan
@@ -223,9 +221,8 @@ try {
   state.toggles = state.toggles.filter((t) => cfg.toggles.includes(t));
   state.equity = +saved?.equity >= 100 ? +saved.equity : cfg.start_equity;
   $('#equity').value = state.equity;
-  $('#asof').textContent = `Prices to ${fmtDate(snap.data_through)} · ${snap.rows.length} liquid stocks`;
-  $('#tags').insertAdjacentHTML('beforeend', `<li class="tag">${snap.universe_size} stocks scanned</li><li class="tag">Data to ${esc(fmtDate(snap.data_through))}</li>`);
-  buildControls(); heroLine(); update();
+  $('#asof').textContent = `Prices to ${fmtDate(snap.data_through)}`;
+    buildControls(); heroLine(); update();
 } catch (e) {
   $('#asof').innerHTML = '<span class="err">The latest scan could not be loaded.</span>';
   $('#picks').innerHTML = '<div class="empty" style="grid-column:1/-1">The scan data is missing. Try again later.</div>';
