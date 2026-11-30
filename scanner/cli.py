@@ -1,4 +1,4 @@
-"""Command line: python -m scanner weekly|daily|check-drive. PAPER ONLY.
+"""Command line: python -m scanner weekly|daily|check-drive|export-web. PAPER ONLY.
 
 Secrets come from environment variables only and are never printed.
 """
@@ -29,7 +29,7 @@ def _date(value: str) -> str:
 def parse_args(argv=None) -> argparse.Namespace:
     p = argparse.ArgumentParser(prog="python -m scanner",
                                 description="Weekly stock scanner (paper only).")
-    p.add_argument("command", choices=["weekly", "daily", "check-drive"])
+    p.add_argument("command", choices=["weekly", "daily", "check-drive", "export-web"])
     p.add_argument("--as-of", type=_date, default=None,
                    help="run date YYYY-MM-DD (default: today, UTC)")
     p.add_argument("--dry-run", action="store_true",
@@ -84,6 +84,17 @@ def main(argv=None, env: Mapping[str, str] | None = None) -> int:
         return 0
 
     cfg = load_scanner_config()
+    if args.command == "export-web":
+        from scanner.web_export import build_snapshot, default_fetchers, write_snapshot_json
+
+        as_of = resolve_as_of(args.as_of)
+        snap = build_snapshot(cfg, as_of, default_fetchers())
+        path = write_snapshot_json(snap)
+        top = ", ".join(p["ticker"] for p in snap["reference"]["top"]) or "none"
+        print(f"export-web for {snap['as_of']} (data through {snap['data_through']}): "
+              f"{len(snap['rows'])} liquid stocks; default picks: {top}; wrote {path}")
+        return 0
+
     state_dir, archive_root = resolve_paths(args, cfg)
     deps = default_deps(env, dry_run=args.dry_run)
     as_of = resolve_as_of(args.as_of)

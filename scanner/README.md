@@ -77,6 +77,12 @@ In GitHub, open Settings, then Actions, then General. Under "Workflow permission
 
 In GitHub, open the Actions tab, choose "scanner-weekly", and press "Run workflow". Check Telegram for the message. After that, leave it alone: the schedule takes over (weekly on Sunday 22:00 UTC, daily on weekdays at 21:30 UTC).
 
+## Portfolio page snapshot
+
+The "Scan now" workflow refreshes `web/snapshot.json`, the data behind the portfolio page. It runs only when you start it: in GitHub, open the Actions tab, choose "Scan now", then "Run workflow". It needs no secrets, places no orders and leaves `scanner_state/` alone. During US market hours it uses the previous session, so a half-finished day is never shown.
+
+Locally: `uv run python -m scanner export-web`.
+
 ## Commands
 
 Send these to the bot in Telegram. They take effect from the next run: the next daily or weekly job reads them first, before anything else. That is usually within about a day (the Sunday weekly, then the Monday evening daily). After Friday evening it can take up to about 2 days, over the weekend, until the Sunday weekly.
