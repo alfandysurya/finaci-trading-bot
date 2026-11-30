@@ -172,10 +172,20 @@ function renderTable() {
     return `<tr data-t="${esc(r.ticker)}" class="${pickSet.has(r.ticker) ? 'top' : ''}${r.ticker === selected ? ' sel' : ''}"><td class="r">${r.rank}</td><td class="tk">${esc(r.ticker)}</td><td class="nm hide-s" title="${esc(r.name)}">${esc(r.name || '')}</td><td class="hide-s">${esc(r.sector)}</td><td class="r">${r.blend.toFixed(1)}</td>
       <td><span class="mini" title="T ${Math.round(r.technical)} · F ${Math.round(r.fundamental)} · S ${Math.round(r.sentiment)} · R ${Math.round(r.risk)}">${['technical', 'fundamental', 'sentiment', 'risk'].map((g) => `<i style="height:${Math.max(2, r[g] * 0.18)}px;--c:${GCOL[g]}"></i>`).join('')}</span></td>
       <td class="r ${ret >= 0 ? 'up' : 'down'}">${pct(ret)}</td></tr>`;
-  }).join('') : `<tr><td colspan="7" style="color:var(--muted);padding:16px 0">No stock matches “${esc(q)}”.</td></tr>`;
+  }).join('') : `<tr><td colspan="7" style="color:var(--muted);padding:16px 0;white-space:normal">${dropped(q)}</td></tr>`;
   $('#more').hidden = !!q || result.ranked.length <= 15;
   $('#more').textContent = showAll ? 'Show top 15' : `Show all ${result.ranked.length}`;
   $('#rk-note').textContent = q ? `${total} match${total === 1 ? '' : 'es'}. Tap a row to chart it.` : 'Highlighted rows are this week’s picks. Tap a row to chart it.';
+}
+
+// a search that misses the ranking says why the stock was dropped, if it was in the scan
+function dropped(q) {
+  const why = { ...snap.rejects, ...result.rejected };
+  const hits = snap.rows.filter((r) => why[r.ticker] && (r.ticker.toLowerCase().includes(q) || (r.name || '').toLowerCase().includes(q)))
+    .concat(Object.keys(snap.rejects).filter((t) => t.toLowerCase().includes(q) && !snap.rows.some((r) => r.ticker === t)).map((t) => ({ ticker: t })))
+    .slice(0, 5);
+  if (!hits.length) return `No stock in the scan matches “${esc(q)}”.`;
+  return hits.map((r) => `<b style="color:var(--ink);font-weight:500">${esc(r.ticker)}</b>${r.name ? ' (' + esc(r.name) + ')' : ''} was dropped: ${esc((REASON[why[r.ticker]] || why[r.ticker]).toLowerCase())}.`).join('<br>');
 }
 
 function heroLine() {
