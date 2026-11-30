@@ -303,3 +303,7 @@ footer .wrap { display: flex; justify-content: space-between; align-items: cente
 #results > .wrap > p:not(.credit) { font-size: 17px; color: var(--ink); max-width: 62ch; }
 .hl-cards { margin-bottom: 20px; }
 @media (max-width: 560px) { #results .hl-cards { grid-template-columns: minmax(0, 1fr) !important; } }
+
+.tag { display: inline-flex; align-items: center; gap: 6px; }
+.tag svg.ti { width: 13px; height: 13px; flex: none; fill: currentColor; color: var(--ink-2); }
+.tag svg.ti.line { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
