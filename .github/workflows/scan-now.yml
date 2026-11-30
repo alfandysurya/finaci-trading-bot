@@ -1,7 +1,8 @@
 name: Scan now
 
-# Manual only: Actions tab -> "Scan now" -> "Run workflow". Refreshes web/snapshot.json,
-# the data behind the portfolio page. Needs no secrets and never touches scanner_state/.
+# Manual only: Actions tab -> "Scan now" -> "Run workflow". Refreshes the portfolio page's
+# data (web/data/snapshot.json) and, when GitHub Pages is on, republishes web/ to Pages.
+# Needs no secrets, places no orders and never touches scanner_state/.
 
 on:
   workflow_dispatch:
@@ -13,6 +14,8 @@ on:
 
 permissions:
   contents: write
+  pages: write
+  id-token: write
 
 concurrency:
   group: scanner-state
@@ -21,7 +24,7 @@ concurrency:
 jobs:
   scan:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
 
@@ -62,9 +65,37 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add web/snapshot.json
-          if ! git diff --cached --quiet; then
+          cp web/data/snapshot.json "$RUNNER_TEMP/snapshot.json"
+          # The snapshot is generated, so the newest one always wins: rebuild the commit on
+          # top of the latest main instead of merging (other jobs push state to main too).
+          for attempt in 1 2 3; do
+            git fetch origin main
+            git reset --hard origin/main
+            mkdir -p web/data
+            cp "$RUNNER_TEMP/snapshot.json" web/data/snapshot.json
+            git add web/data/snapshot.json
+            if git diff --cached --quiet; then echo "snapshot unchanged"; exit 0; fi
             git commit -m "scan: refresh web snapshot ($AS_OF)"
-            git pull --rebase
-            git push
-          fi
+            if git push origin HEAD:main; then exit 0; fi
+            sleep 5
+          done
+          echo "could not push the snapshot" >&2
+          exit 1
+
+      - name: Upload the page
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: web
+
+  pages:
+    # Works once GitHub Pages is set to "GitHub Actions" (Settings -> Pages -> Source).
+    # Until then this job fails on its own and the scan still counts as a success.
+    needs: scan
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@v4

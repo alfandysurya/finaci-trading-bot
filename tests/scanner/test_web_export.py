@@ -1,5 +1,7 @@
 """web_export: offline, with fake fetchers."""
 import json
+import shutil
+import subprocess
 
 import numpy as np
 import pandas as pd
@@ -97,4 +99,25 @@ def test_scan_now_workflow_is_manual_and_secret_free():
     text = path.read_text()
     assert "secrets." not in text
     assert "python -m scanner export-web" in text
-    assert "git add web/snapshot.json" in text
+    assert "git add web/data/snapshot.json" in text
+
+
+@pytest.mark.skipif(shutil.which("node") is None, reason="node not installed")
+def test_browser_scoring_matches_python(prices, tmp_path):
+    """web/js/scan.js must give the same scores, rejects and picks as scanner/scoring.py."""
+    cfg = _cfg()
+    snap = build_snapshot(cfg, AS_OF, _fetchers(prices))
+    path = write_snapshot_json(snap, tmp_path / "snapshot.json")
+    out = subprocess.run(["node", str(ROOT / "tests" / "scanner" / "scan_js_check.mjs"),
+                          str(ROOT / "web" / "js" / "scan.js"), str(path)],
+                         capture_output=True, text=True, check=True)
+    js = json.loads(out.stdout)
+    ref = snap["reference"]
+    assert js["rejected"] == ref["gate_rejects"]
+    assert js["blend"].keys() == ref["blend"].keys()
+    for t, v in ref["blend"].items():
+        assert js["blend"][t] == pytest.approx(v, abs=1e-9)
+    assert [p["ticker"] for p in js["top"]] == [p["ticker"] for p in ref["top"]]
+    for j, p in zip(js["top"], ref["top"]):
+        assert j["stop"] == pytest.approx(p["stop"]) and j["value"] == pytest.approx(p["value"])
+        assert j["status"] == p["status"] and j["reasons"] == p["reasons"]

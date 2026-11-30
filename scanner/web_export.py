@@ -26,7 +26,7 @@ from scanner.sizing import size_position, stop_price
 from scanner.universe import SP500_URL, liquidity_filter, normalise_ticker
 
 SCHEMA = "scanner-web/v1"
-OUT_PATH = ROOT / "web" / "snapshot.json"
+OUT_PATH = ROOT / "web" / "data" / "snapshot.json"
 LOOKBACK_DAYS = 400
 CHART_BARS = 130
 BENCHMARK = "SPY"
