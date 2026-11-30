@@ -1,7 +1,7 @@
 name: Scan now
 
-# Manual only: Actions tab -> "Scan now" -> "Run workflow". Refreshes the portfolio page's
-# data (web/data/snapshot.json) and, when GitHub Pages is on, republishes web/ to Pages.
+# Manual only: Actions tab -> "Scan now" -> "Run workflow". Refreshes web/data/snapshot.json,
+# which alfandysurya.github.io/stock-screener/ reads directly from this repo.
 # Needs no secrets, places no orders and never touches scanner_state/.
 
 on:
@@ -14,8 +14,6 @@ on:
 
 permissions:
   contents: write
-  pages: write
-  id-token: write
 
 concurrency:
   group: scanner-state
@@ -82,20 +80,3 @@ jobs:
           echo "could not push the snapshot" >&2
           exit 1
 
-      - name: Upload the page
-        uses: actions/upload-pages-artifact@v3
-        with:
-          path: web
-
-  pages:
-    # Works once GitHub Pages is set to "GitHub Actions" (Settings -> Pages -> Source).
-    # Until then this job fails on its own and the scan still counts as a success.
-    needs: scan
-    runs-on: ubuntu-latest
-    continue-on-error: true
-    environment:
-      name: github-pages
-      url: ${{ steps.deploy.outputs.page_url }}
-    steps:
-      - id: deploy
-        uses: actions/deploy-pages@v4

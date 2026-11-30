@@ -79,7 +79,7 @@ In GitHub, open the Actions tab, choose "scanner-weekly", and press "Run workflo
 
 ## Portfolio page snapshot
 
-The "Scan now" workflow refreshes `web/data/snapshot.json`, the data behind the portfolio page in `web/`, and republishes `web/` to GitHub Pages once Pages is set to "GitHub Actions" (Settings, then Pages, then Source). It runs only when you start it: in GitHub, open the Actions tab, choose "Scan now", then "Run workflow". It needs no secrets, places no orders and leaves `scanner_state/` alone. During US market hours it uses the previous session, so a half-finished day is never shown.
+The "Scan now" workflow refreshes `web/data/snapshot.json`. The live page, alfandysurya.github.io/stock-screener/, reads it straight from this repo, so it shows the new scan within about 5 minutes. `web/` holds the page source; the deployed copy lives in the alfandysurya.github.io repo. It runs only when you start it: in GitHub, open the Actions tab, choose "Scan now", then "Run workflow". It needs no secrets, places no orders and leaves `scanner_state/` alone. During US market hours it uses the previous session, so a half-finished day is never shown.
 
 Locally: `uv run python -m scanner export-web`.
 
