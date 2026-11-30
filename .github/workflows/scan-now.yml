@@ -1,10 +1,13 @@
 name: Scan now
 
-# Manual only: Actions tab -> "Scan now" -> "Run workflow". Refreshes web/data/snapshot.json,
+# Runs every Monday 05:17 WIB (Sunday 22:17 UTC, after the US week closes), and any time from
+# Actions tab -> "Scan now" -> "Run workflow". Refreshes web/data/snapshot.json,
 # which alfandysurya.github.io/stock-screener/ reads directly from this repo.
 # Needs no secrets, places no orders and never touches scanner_state/.
 
 on:
+  schedule:
+    - cron: "17 22 * * 0"
   workflow_dispatch:
     inputs:
       as_of:

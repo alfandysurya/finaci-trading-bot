@@ -91,11 +91,12 @@ def test_outage_raises(prices):
         build_snapshot(_cfg(), AS_OF, _fetchers({}))
 
 
-def test_scan_now_workflow_is_manual_and_secret_free():
+def test_scan_now_workflow_is_weekly_manual_and_secret_free():
     path = ROOT / ".github" / "workflows" / "scan-now.yml"
     wf = yaml.safe_load(path.read_text())
     on = wf.get("on", wf.get(True))
-    assert list(on) == ["workflow_dispatch"]
+    assert set(on) == {"schedule", "workflow_dispatch"}
+    assert on["schedule"][0]["cron"] == "17 22 * * 0"  # Sunday evening US, Monday morning WIB
     text = path.read_text()
     assert "secrets." not in text
     assert "python -m scanner export-web" in text
