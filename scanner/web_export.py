@@ -66,7 +66,8 @@ def default_fetchers() -> Fetchers:
 
 
 def _clean(v):
-    """JSON-safe scalar: finite float rounded, dates as YYYY-MM-DD, NaN/NaT as None."""
+    """JSON-safe scalar: finite float at full precision (so ties and ranks match the
+    Python run exactly), dates as YYYY-MM-DD, NaN/NaT as None."""
     if v is None:
         return None
     if isinstance(v, (pd.Timestamp,)):
@@ -79,7 +80,7 @@ def _clean(v):
         return None
     if not math.isfinite(f):
         return None
-    return round(f, 6)
+    return f
 
 
 def _day(ts) -> pd.Timestamp:
@@ -109,7 +110,7 @@ def _closes(prices: dict[str, pd.DataFrame], tickers: list[str]) -> dict:
     frame = frame.sort_index().tail(CHART_BARS)
     return {
         "dates": [d.strftime("%Y-%m-%d") for d in frame.index],
-        "series": {t: [_clean(round(x, 2)) if pd.notna(x) else None for x in frame[t]]
+        "series": {t: [round(float(x), 2) if pd.notna(x) else None for x in frame[t]]
                    for t in frame.columns},
     }
 
