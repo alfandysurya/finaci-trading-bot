@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Automated US Stock Screener</title>
   <meta name="description" content="Scores the S&amp;P 500 and picks three stocks to watch. Paper only.">
-  <link rel="stylesheet" href="style.css?v=2">
+  <link rel="stylesheet" href="style.css?v=3">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231e3058'/%3E%3Cpath d='M7 21l6-6 4 4 8-9' fill='none' stroke='white' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
   <script>try { var t = localStorage.getItem('portfolio-theme'); if (t === 'light' || t === 'dark') document.documentElement.setAttribute('data-theme', t); } catch (e) {}</script>
 </head>
@@ -36,52 +36,41 @@
 
   <main id="top">
     <section class="intro wrap">
-      <svg id="hero-bg" class="hero-bg" aria-hidden="true"></svg>
       <h1>Automated US Stock Screener</h1>
-      <p class="lead">Scores the S&amp;P 500 and picks three stocks to watch. Move the weights and the picks update.</p>
+      <p class="lead">Scores the S&amp;P 500 and picks three stocks to watch. Change the weights and the picks update.</p>
+      <p class="meta" id="meta">Paper only, not financial advice.</p>
       <div class="links">
-        <a class="btn" href="#scanner">Try it</a>
-        <a class="btn ghost" href="https://github.com/alfandysurya/finaci-trading-bot" target="_blank" rel="noopener">
-          <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .3a12 12 0 0 0-3.8 23.4c.6.1.8-.3.8-.6v-2c-3.3.7-4-1.6-4-1.6-.6-1.4-1.4-1.8-1.4-1.8-1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.8 1.3 3.5 1 0-.8.4-1.3.7-1.6-2.7-.3-5.5-1.3-5.5-5.9 0-1.3.5-2.4 1.2-3.2 0-.3-.5-1.5.2-3.2 0 0 1-.3 3.3 1.2a11.5 11.5 0 0 1 6 0C17.3 4.7 18.3 5 18.3 5c.7 1.7.2 2.9.1 3.2.8.8 1.2 1.9 1.2 3.2 0 4.6-2.8 5.6-5.5 5.9.4.4.8 1.1.8 2.2v3.3c0 .3.2.7.8.6A12 12 0 0 0 12 .3"/></svg>
-          View repo</a>
-        <a class="btn ghost" href="https://alfandysurya.github.io/#projects">← Back to portfolio</a>
-      </div>
-      <ul class="tags" id="tags">
-        <li class="tag"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><path d="M14.25.18l.9.2.73.26.59.3.45.32.34.34.25.34.16.33.1.3.04.26.02.2-.01.13V8.5l-.05.63-.13.55-.21.46-.26.38-.3.31-.33.25-.35.19-.35.14-.33.1-.3.07-.26.04-.21.02H8.77l-.69.05-.59.14-.5.22-.41.27-.33.32-.27.35-.2.36-.15.37-.1.35-.07.32-.04.27-.02.21v3.06H3.17l-.21-.03-.28-.07-.32-.12-.35-.18-.36-.26-.36-.36-.35-.46-.32-.59-.28-.73-.21-.88-.14-1.05-.05-1.23.06-1.22.16-1.04.24-.87.32-.71.36-.57.4-.44.42-.33.42-.24.4-.16.36-.1.32-.05.24-.01h.16l.06.01h8.16v-.83H6.18l-.01-2.75-.02-.37.05-.34.11-.31.17-.28.25-.26.31-.23.38-.2.44-.18.51-.15.58-.12.64-.1.71-.06.77-.04.84-.02 1.27.05zm-6.3 1.98l-.23.33-.08.41.08.41.23.34.33.22.41.09.41-.09.33-.22.23-.34.08-.41-.08-.41-.23-.33-.33-.22-.41-.09-.41.09zm13.09 3.95l.28.06.32.12.35.18.36.27.36.35.35.47.32.59.28.73.21.88.14 1.04.05 1.23-.06 1.23-.16 1.04-.24.86-.32.71-.36.57-.4.45-.42.33-.42.24-.4.16-.36.09-.32.05-.24.02-.16-.01h-8.22v.82h5.84l.01 2.76.02.36-.05.34-.11.31-.17.29-.25.25-.31.24-.38.2-.44.17-.51.15-.58.13-.64.09-.71.07-.77.04-.84.01-1.27-.04-1.07-.14-.9-.2-.73-.25-.59-.3-.45-.33-.34-.34-.25-.34-.16-.33-.1-.3-.04-.25-.02-.2.01-.13v-5.34l.05-.64.13-.54.21-.46.26-.38.3-.32.33-.24.35-.2.35-.14.33-.1.3-.06.26-.04.21-.02.13-.01h5.84l.69-.05.59-.14.5-.21.41-.28.33-.32.27-.35.2-.36.15-.36.1-.35.07-.32.04-.28.02-.21V6.07h2.09l.14.01zm-6.47 14.25l-.23.33-.08.41.08.41.23.33.33.23.41.08.41-.08.33-.23.23-.33.08-.41-.08-.41-.23-.33-.33-.23-.41-.08-.41.08z"/></svg>Python</li><li class="tag"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><path d="M16.922 0h2.623v18.104h-2.623zm-4.126 12.94h2.623v2.57h-2.623zm0-7.037h2.623v5.446h-2.623zm0 11.197h2.623v5.446h-2.623zM4.456 5.896h2.622V24H4.455zm4.213 2.559h2.623v2.57H8.67zm0 4.151h2.623v5.447H8.67zm0-11.187h2.623v5.446H8.67Z"/></svg>pandas</li><li class="tag"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><path d="M0 0h24v24H0V0zm22.034 18.276c-.175-1.095-.888-2.015-3.003-2.873-.736-.345-1.554-.585-1.797-1.14-.091-.33-.105-.51-.046-.705.15-.646.915-.84 1.515-.66.39.12.75.42.976.9 1.034-.676 1.034-.676 1.755-1.125-.27-.42-.404-.601-.586-.78-.63-.705-1.469-1.065-2.834-1.034l-.705.089c-.676.165-1.32.525-1.71 1.005-1.14 1.291-.811 3.541.569 4.471 1.365 1.02 3.361 1.244 3.616 2.205.24 1.17-.87 1.545-1.966 1.41-.811-.18-1.26-.586-1.755-1.336l-1.83 1.051c.21.48.45.689.81 1.109 1.74 1.756 6.09 1.666 6.871-1.004.029-.09.24-.705.074-1.65l.046.067zm-8.983-7.245h-2.248c0 1.938-.009 3.864-.009 5.805 0 1.232.063 2.363-.138 2.711-.33.689-1.18.601-1.566.48-.396-.196-.597-.466-.83-.855-.063-.105-.11-.196-.127-.196l-1.825 1.125c.305.63.75 1.172 1.324 1.517.855.51 2.004.675 3.207.405.783-.226 1.458-.691 1.811-1.411.51-.93.402-2.07.397-3.346.012-2.054 0-4.109 0-6.179l.004-.056z"/></svg>JavaScript</li><li class="tag"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><path d="M10.984 13.836a.5.5 0 0 1-.353-.146l-.745-.743a.5.5 0 1 1 .706-.708l.392.391 1.181-1.18a.5.5 0 0 1 .708.707l-1.535 1.533a.504.504 0 0 1-.354.146zm9.353-.147l1.534-1.532a.5.5 0 0 0-.707-.707l-1.181 1.18-.392-.391a.5.5 0 1 0-.706.708l.746.743a.497.497 0 0 0 .706-.001zM4.527 7.452l2.557-1.585A1 1 0 0 0 7.09 4.17L4.533 2.56A1 1 0 0 0 3 3.406v3.196a1.001 1.001 0 0 0 1.527.85zm2.03-2.436L4 6.602V3.406l2.557 1.61zM24 12.5c0 1.93-1.57 3.5-3.5 3.5a3.503 3.503 0 0 1-3.46-3h-2.08a3.503 3.503 0 0 1-3.46 3 3.502 3.502 0 0 1-3.46-3h-.558c-.972 0-1.85-.399-2.482-1.042V17c0 1.654 1.346 3 3 3h.04c.244-1.693 1.7-3 3.46-3 1.93 0 3.5 1.57 3.5 3.5S13.43 24 11.5 24a3.502 3.502 0 0 1-3.46-3H8c-2.206 0-4-1.794-4-4V9.899A5.008 5.008 0 0 1 0 5c0-2.757 2.243-5 5-5s5 2.243 5 5a5.005 5.005 0 0 1-4.952 4.998A2.482 2.482 0 0 0 7.482 12h.558c.244-1.693 1.7-3 3.46-3a3.502 3.502 0 0 1 3.46 3h2.08a3.503 3.503 0 0 1 3.46-3c1.93 0 3.5 1.57 3.5 3.5zm-15 8c0 1.378 1.122 2.5 2.5 2.5s2.5-1.122 2.5-2.5-1.122-2.5-2.5-2.5S9 19.122 9 20.5zM5 9c2.206 0 4-1.794 4-4S7.206 1 5 1 1 2.794 1 5s1.794 4 4 4zm9 3.5c0-1.378-1.122-2.5-2.5-2.5S9 11.122 9 12.5s1.122 2.5 2.5 2.5 2.5-1.122 2.5-2.5zm9 0c0-1.378-1.122-2.5-2.5-2.5S18 11.122 18 12.5s1.122 2.5 2.5 2.5 2.5-1.122 2.5-2.5zm-13 8a.5.5 0 1 0 1 0 .5.5 0 0 0-1 0zm2 0a.5.5 0 1 0 1 0 .5.5 0 0 0-1 0zm12 0c0 1.93-1.57 3.5-3.5 3.5a3.503 3.503 0 0 1-3.46-3.002c-.007.001-.013.005-.021.005l-.506.017h-.017a.5.5 0 0 1-.016-.999l.506-.017c.018-.002.035.006.052.007A3.503 3.503 0 0 1 20.5 17c1.93 0 3.5 1.57 3.5 3.5zm-1 0c0-1.378-1.122-2.5-2.5-2.5S18 19.122 18 20.5s1.122 2.5 2.5 2.5 2.5-1.122 2.5-2.5z"/></svg>GitHub Actions</li><li class="tag warn">Paper only</li>
+        <a class="btn ghost" href="https://github.com/alfandysurya/finaci-trading-bot" target="_blank" rel="noopener"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .3a12 12 0 0 0-3.8 23.4c.6.1.8-.3.8-.6v-2c-3.3.7-4-1.6-4-1.6-.6-1.4-1.4-1.8-1.4-1.8-1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.8 1.3 3.5 1 0-.8.4-1.3.7-1.6-2.7-.3-5.5-1.3-5.5-5.9 0-1.3.5-2.4 1.2-3.2 0-.3-.5-1.5.2-3.2 0 0 1-.3 3.3 1.2a11.5 11.5 0 0 1 6 0C17.3 4.7 18.3 5 18.3 5c.7 1.7.2 2.9.1 3.2.8.8 1.2 1.9 1.2 3.2 0 4.6-2.8 5.6-5.5 5.9.4.4.8 1.1.8 2.2v3.3c0 .3.2.7.8.6A12 12 0 0 0 12 .3"/></svg>View repo</a>
+        <ul class="tags" id="tags">
+        <li class="tag"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><path d="M14.25.18l.9.2.73.26.59.3.45.32.34.34.25.34.16.33.1.3.04.26.02.2-.01.13V8.5l-.05.63-.13.55-.21.46-.26.38-.3.31-.33.25-.35.19-.35.14-.33.1-.3.07-.26.04-.21.02H8.77l-.69.05-.59.14-.5.22-.41.27-.33.32-.27.35-.2.36-.15.37-.1.35-.07.32-.04.27-.02.21v3.06H3.17l-.21-.03-.28-.07-.32-.12-.35-.18-.36-.26-.36-.36-.35-.46-.32-.59-.28-.73-.21-.88-.14-1.05-.05-1.23.06-1.22.16-1.04.24-.87.32-.71.36-.57.4-.44.42-.33.42-.24.4-.16.36-.1.32-.05.24-.01h.16l.06.01h8.16v-.83H6.18l-.01-2.75-.02-.37.05-.34.11-.31.17-.28.25-.26.31-.23.38-.2.44-.18.51-.15.58-.12.64-.1.71-.06.77-.04.84-.02 1.27.05zm-6.3 1.98l-.23.33-.08.41.08.41.23.34.33.22.41.09.41-.09.33-.22.23-.34.08-.41-.08-.41-.23-.33-.33-.22-.41-.09-.41.09zm13.09 3.95l.28.06.32.12.35.18.36.27.36.35.35.47.32.59.28.73.21.88.14 1.04.05 1.23-.06 1.23-.16 1.04-.24.86-.32.71-.36.57-.4.45-.42.33-.42.24-.4.16-.36.09-.32.05-.24.02-.16-.01h-8.22v.82h5.84l.01 2.76.02.36-.05.34-.11.31-.17.29-.25.25-.31.24-.38.2-.44.17-.51.15-.58.13-.64.09-.71.07-.77.04-.84.01-1.27-.04-1.07-.14-.9-.2-.73-.25-.59-.3-.45-.33-.34-.34-.25-.34-.16-.33-.1-.3-.04-.25-.02-.2.01-.13v-5.34l.05-.64.13-.54.21-.46.26-.38.3-.32.33-.24.35-.2.35-.14.33-.1.3-.06.26-.04.21-.02.13-.01h5.84l.69-.05.59-.14.5-.21.41-.28.33-.32.27-.35.2-.36.15-.36.1-.35.07-.32.04-.28.02-.21V6.07h2.09l.14.01zm-6.47 14.25l-.23.33-.08.41.08.41.23.33.33.23.41.08.41-.08.33-.23.23-.33.08-.41-.08-.41-.23-.33-.33-.23-.41-.08-.41.08z"/></svg>Python</li><li class="tag"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><path d="M16.922 0h2.623v18.104h-2.623zm-4.126 12.94h2.623v2.57h-2.623zm0-7.037h2.623v5.446h-2.623zm0 11.197h2.623v5.446h-2.623zM4.456 5.896h2.622V24H4.455zm4.213 2.559h2.623v2.57H8.67zm0 4.151h2.623v5.447H8.67zm0-11.187h2.623v5.446H8.67Z"/></svg>pandas</li><li class="tag"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><path d="M0 0h24v24H0V0zm22.034 18.276c-.175-1.095-.888-2.015-3.003-2.873-.736-.345-1.554-.585-1.797-1.14-.091-.33-.105-.51-.046-.705.15-.646.915-.84 1.515-.66.39.12.75.42.976.9 1.034-.676 1.034-.676 1.755-1.125-.27-.42-.404-.601-.586-.78-.63-.705-1.469-1.065-2.834-1.034l-.705.089c-.676.165-1.32.525-1.71 1.005-1.14 1.291-.811 3.541.569 4.471 1.365 1.02 3.361 1.244 3.616 2.205.24 1.17-.87 1.545-1.966 1.41-.811-.18-1.26-.586-1.755-1.336l-1.83 1.051c.21.48.45.689.81 1.109 1.74 1.756 6.09 1.666 6.871-1.004.029-.09.24-.705.074-1.65l.046.067zm-8.983-7.245h-2.248c0 1.938-.009 3.864-.009 5.805 0 1.232.063 2.363-.138 2.711-.33.689-1.18.601-1.566.48-.396-.196-.597-.466-.83-.855-.063-.105-.11-.196-.127-.196l-1.825 1.125c.305.63.75 1.172 1.324 1.517.855.51 2.004.675 3.207.405.783-.226 1.458-.691 1.811-1.411.51-.93.402-2.07.397-3.346.012-2.054 0-4.109 0-6.179l.004-.056z"/></svg>JavaScript</li><li class="tag"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><path d="M10.984 13.836a.5.5 0 0 1-.353-.146l-.745-.743a.5.5 0 1 1 .706-.708l.392.391 1.181-1.18a.5.5 0 0 1 .708.707l-1.535 1.533a.504.504 0 0 1-.354.146zm9.353-.147l1.534-1.532a.5.5 0 0 0-.707-.707l-1.181 1.18-.392-.391a.5.5 0 1 0-.706.708l.746.743a.497.497 0 0 0 .706-.001zM4.527 7.452l2.557-1.585A1 1 0 0 0 7.09 4.17L4.533 2.56A1 1 0 0 0 3 3.406v3.196a1.001 1.001 0 0 0 1.527.85zm2.03-2.436L4 6.602V3.406l2.557 1.61zM24 12.5c0 1.93-1.57 3.5-3.5 3.5a3.503 3.503 0 0 1-3.46-3h-2.08a3.503 3.503 0 0 1-3.46 3 3.502 3.502 0 0 1-3.46-3h-.558c-.972 0-1.85-.399-2.482-1.042V17c0 1.654 1.346 3 3 3h.04c.244-1.693 1.7-3 3.46-3 1.93 0 3.5 1.57 3.5 3.5S13.43 24 11.5 24a3.502 3.502 0 0 1-3.46-3H8c-2.206 0-4-1.794-4-4V9.899A5.008 5.008 0 0 1 0 5c0-2.757 2.243-5 5-5s5 2.243 5 5a5.005 5.005 0 0 1-4.952 4.998A2.482 2.482 0 0 0 7.482 12h.558c.244-1.693 1.7-3 3.46-3a3.502 3.502 0 0 1 3.46 3h2.08a3.503 3.503 0 0 1 3.46-3c1.93 0 3.5 1.57 3.5 3.5zm-15 8c0 1.378 1.122 2.5 2.5 2.5s2.5-1.122 2.5-2.5-1.122-2.5-2.5-2.5S9 19.122 9 20.5zM5 9c2.206 0 4-1.794 4-4S7.206 1 5 1 1 2.794 1 5s1.794 4 4 4zm9 3.5c0-1.378-1.122-2.5-2.5-2.5S9 11.122 9 12.5s1.122 2.5 2.5 2.5 2.5-1.122 2.5-2.5zm9 0c0-1.378-1.122-2.5-2.5-2.5S18 11.122 18 12.5s1.122 2.5 2.5 2.5 2.5-1.122 2.5-2.5zm-13 8a.5.5 0 1 0 1 0 .5.5 0 0 0-1 0zm2 0a.5.5 0 1 0 1 0 .5.5 0 0 0-1 0zm12 0c0 1.93-1.57 3.5-3.5 3.5a3.503 3.503 0 0 1-3.46-3.002c-.007.001-.013.005-.021.005l-.506.017h-.017a.5.5 0 0 1-.016-.999l.506-.017c.018-.002.035.006.052.007A3.503 3.503 0 0 1 20.5 17c1.93 0 3.5 1.57 3.5 3.5zm-1 0c0-1.378-1.122-2.5-2.5-2.5S18 19.122 18 20.5s1.122 2.5 2.5 2.5 2.5-1.122 2.5-2.5z"/></svg>GitHub Actions</li>
       </ul>
+      </div>
     </section>
 
     <section id="scanner" class="block">
       <div class="wrap">
-        <div class="sec-head"><h2>This week's picks</h2></div>
+        <div class="sec-head"><h2>This week's picks</h2><span class="asof" id="asof">Loading…</span></div>
         <div class="app">
           <div class="ctl" id="ctl">
-            <div>
-              <h3>Profile</h3>
-              <div class="seg" id="profiles" role="group" aria-label="Scoring profile"></div>
-            </div>
-            <div>
-              <h3>Indicators</h3>
-              <div id="toggles"></div>
-            </div>
-            <div>
-              <h3>Weights</h3>
-              <div class="sliders" id="weights"></div>
-            </div>
-            <div class="field">
-              <h3><label for="equity">Account size</label></h3>
+            <fieldset><legend>Profile</legend><div class="tabs" id="profiles" role="group" aria-label="Scoring profile"></div></fieldset>
+            <fieldset><legend>Indicators</legend><div id="toggles"></div></fieldset>
+            <fieldset><legend>Weights</legend><div class="sliders" id="weights"></div></fieldset>
+            <fieldset><legend><label for="equity">Account size</label></legend>
               <div class="money"><span>$</span><input id="equity" type="number" inputmode="decimal" min="100" step="100" value="1000"></div>
-              <p class="note">Each trade risks 1% of this.</p>
-            </div>
+              <p class="note">Each trade risks 1% of this.</p></fieldset>
             <div class="ctl-foot"><span class="mode" id="mode">Balanced</span><button class="more-btn" id="reset" type="button">Reset</button></div>
           </div>
 
           <div class="res">
-            <div class="res-head"><h3 id="res-title">Top 3</h3><span class="asof" id="asof">Loading…</span></div>
-            <div class="picks" id="picks" aria-live="polite"></div>
+            <div class="tbl-wrap">
+              <table class="picks">
+                <thead><tr><th>#</th><th>Stock</th><th class="r">Score</th><th class="r g">Tech</th><th class="r g">Fund</th><th class="r g">Sent</th><th class="r g">Risk</th><th class="r">Entry</th><th class="r">Stop</th><th class="r">Buy</th></tr></thead>
+                <tbody id="picks" aria-live="polite"></tbody>
+              </table>
+            </div>
             <div class="chart" id="chart">
               <div class="chart-h"><b id="ch-title">&nbsp;</b>
-                <div class="legend"><span><i style="--c:var(--accent-2)"></i>Price</span><span><i class="dash" style="--c:var(--g-sent)"></i>50-day avg</span><span><i class="dash" style="--c:var(--down)"></i>Stop</span><span><i style="--c:var(--muted)"></i>SPY</span></div>
+                <div class="legend"><span><i style="--c:var(--ink)"></i>Price</span><span><i class="dash" style="--c:var(--muted)"></i>50-day avg</span><span><i class="dash" style="--c:var(--down)"></i>Stop</span><span><i style="--c:var(--line-2)"></i>SPY</span></div>
               </div>
               <div class="fig" id="fig"><svg id="ch" role="img" aria-label="Six-month price chart for the selected stock"></svg></div>
             </div>
@@ -94,17 +83,16 @@
       <div class="wrap">
         <div class="sec-head"><h2>How the three were chosen</h2></div>
         <div class="split">
-          <figure class="panel" style="margin:0">
-            <h3>Filter</h3>
-            <div class="funnel" id="funnel"></div>
-            <div class="drops" id="drops"></div>
-          </figure>
-          <div class="panel">
-            <div class="res-head"><h3>Ranking</h3><span class="asof" id="rk-count"></span></div>
+          <div>
+            <ol class="funnel" id="funnel"></ol>
+            <h3 class="small-h">Dropped because</h3>
+            <table class="plain" id="drops"></table>
+          </div>
+          <div>
             <label class="search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="q" type="search" placeholder="Search a stock" aria-label="Search the ranking" autocomplete="off"></label>
             <div class="tbl-wrap">
               <table class="rank">
-                <thead><tr><th class="r">#</th><th>Ticker</th><th class="hide-s">Company</th><th class="hide-s">Sector</th><th class="r">Score</th><th>Mix</th><th class="r">3 months</th></tr></thead>
+                <thead><tr><th class="r">#</th><th>Ticker</th><th class="hide-s">Company</th><th class="hide-s">Sector</th><th class="r">Score</th><th class="r">3 months</th></tr></thead>
                 <tbody id="rk"></tbody>
               </table>
             </div>
@@ -117,22 +105,22 @@
     <section id="method" class="block">
       <div class="wrap">
         <div class="sec-head"><h2>How it scores</h2></div>
-        <div class="cards4">
-          <article class="mcard" style="--c:var(--g-tech)"><h3>Technical</h3><p>Healthy trend, not overheated.</p></article>
-          <article class="mcard" style="--c:var(--g-fund)"><h3>Fundamental</h3><p>Cheap for what it earns.</p></article>
-          <article class="mcard" style="--c:var(--g-sent)"><h3>Sentiment</h3><p>Analysts like it, and more each month.</p></article>
-          <article class="mcard" style="--c:var(--g-risk)"><h3>Risk</h3><p>Calmer prices score higher.</p></article>
-        </div>
-        <div class="rules">
-          <ul>
+        <div class="split">
+          <table class="plain wide">
+            <thead><tr><th>Score</th><th>Higher when</th></tr></thead>
+            <tbody>
+              <tr><td>Technical</td><td>The trend is healthy but not overheated</td></tr>
+              <tr><td>Fundamental</td><td>It is cheap for what it earns</td></tr>
+              <tr><td>Sentiment</td><td>Analysts like it, and more each month</td></tr>
+              <tr><td>Risk</td><td>Its price moves calmly</td></tr>
+            </tbody>
+          </table>
+          <ul class="rules">
             <li>Only stocks above their 200-day average and up over 3 months</li>
             <li>No earnings report in the next 5 days</li>
             <li>At most 2 picks from one sector</li>
-          </ul>
-          <ul>
-            <li>Stop: 2 × ATR below the price</li>
-            <li>Size: 1% risk per trade, at most 20% in one stock</li>
-            <li>Weekly picks go to Telegram and a paper record</li>
+            <li>Stop at 2 × ATR below the price; 1% risk per trade, at most 20% in one stock</li>
+            <li>Picks go to Telegram every Monday and into a paper record</li>
           </ul>
         </div>
       </div>
@@ -141,13 +129,18 @@
     <section id="results" class="block">
       <div class="wrap">
         <div class="sec-head"><h2>Results so far</h2></div>
-        <div class="hl-cards" style="grid-template-columns:repeat(3,minmax(0,1fr))">
-          <div class="hl"><b>13.5%</b><span>a year, SPY</span></div>
-          <div class="hl"><b>23.3%</b><span>a year, today's large caps</span></div>
-          <div class="hl"><b class="bad">10.9%</b><span>a year, 2009's large caps</span></div>
+        <div class="split">
+          <table class="plain wide">
+            <thead><tr><th>Backtest, 2015 to 2026, after fees</th><th class="r">A year</th></tr></thead>
+            <tbody>
+              <tr><td>SPY</td><td class="r">13.5%</td></tr>
+              <tr><td>Trend rule on today's large caps</td><td class="r">23.3%</td></tr>
+              <tr><td>Trend rule on 2009's large caps</td><td class="r down">10.9%</td></tr>
+            </tbody>
+          </table>
+          <p class="say">It only beat SPY on stocks we already know became winners. On a fairer list it lost, so the screener stays paper only.</p>
         </div>
-        <p>A simple trend rule beat SPY only on stocks we already know became winners. On a fairer list it lost, so the screener stays paper only.</p>
-        <p class="credit">Backtest 2015 to 2026 after fees. Not financial advice. Data: Yahoo Finance.</p>
+        <p class="credit">Data: Yahoo Finance. Not financial advice.</p>
       </div>
     </section>
   </main>
@@ -158,6 +151,6 @@
       <a class="to-top" href="#top" aria-label="Back to top" title="Back to top"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg></a>
     </div>
   </footer>
-  <script type="module" src="js/app.js?v=2"></script>
+  <script type="module" src="js/app.js?v=3"></script>
 </body>
 </html>

@@ -27,14 +27,13 @@ function isCustom() {
 function buildControls() {
   $('#profiles').innerHTML = Object.entries(cfg.profiles).map(([k, p]) => `<button type="button" data-p="${esc(k)}">${esc(p.name)}</button>`).join('');
   $('#profiles').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; state = profileState(b.dataset.p); update(); });
-  $('#toggles').innerHTML = Object.entries(GROUPS).map(([g, ts]) => `<span class="grp-l">${GNAME[g]}</span><div class="chips">${ts.map((t) => `<button type="button" class="chip" data-t="${t}" style="--c:${GCOL[g]}"><i></i>${TLABEL[t]}</button>`).join('')}</div>`).join('');
-  $('#toggles').addEventListener('click', (e) => {
-    const b = e.target.closest('.chip'); if (!b) return;
-    const t = b.dataset.t;
+  $('#toggles').innerHTML = Object.entries(GROUPS).map(([g, ts]) => `<div class="cb-g"><span class="grp-l">${GNAME[g]}</span>${ts.map((t) => `<label class="cb"><input type="checkbox" data-t="${t}">${TLABEL[t]}</label>`).join('')}</div>`).join('');
+  $('#toggles').addEventListener('change', (e) => {
+    const t = e.target.dataset.t; if (!t) return;
     state.toggles = state.toggles.includes(t) ? state.toggles.filter((x) => x !== t) : cfg.toggles.filter((x) => x === t || state.toggles.includes(x));
     update();
   });
-  $('#weights').innerHTML = ['technical', 'fundamental', 'sentiment', 'risk'].map((g) => `<label class="sl"><span style="--c:${GCOL[g]}"><i></i>${GNAME[g]}</span><input type="range" min="0" max="100" step="5" data-g="${g}" aria-label="${GNAME[g]} weight"><output data-o="${g}"></output></label>`).join('');
+  $('#weights').innerHTML = ['technical', 'fundamental', 'sentiment', 'risk'].map((g) => `<label class="sl"><span>${GNAME[g]}</span><input type="range" min="0" max="100" step="5" data-g="${g}" aria-label="${GNAME[g]} weight"><output data-o="${g}"></output></label>`).join('');
   $('#weights').addEventListener('input', (e) => {
     const g = e.target.dataset.g; if (!g) return;
     // keep weights summing to 100%: the other three share the change in proportion
@@ -49,12 +48,13 @@ function buildControls() {
   $('#q').addEventListener('input', renderTable);
   $('#more').addEventListener('click', () => { showAll = !showAll; renderTable(); });
   $('#rk').addEventListener('click', (e) => { const tr = e.target.closest('tr[data-t]'); if (!tr) return; select(tr.dataset.t, true); });
-  $('#picks').addEventListener('click', (e) => { const b = e.target.closest('.pick'); if (b) select(b.dataset.t); });
+  $('#picks').addEventListener('click', (e) => { const b = e.target.closest('tr[data-t]'); if (b) select(b.dataset.t); });
+  $('#picks').addEventListener('keydown', (e) => { const b = e.target.closest('tr[data-t]'); if (b && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); select(b.dataset.t); } });
 }
 
 function syncControls() {
   document.querySelectorAll('#profiles button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.p === state.profile)));
-  document.querySelectorAll('#toggles .chip').forEach((b) => b.setAttribute('aria-pressed', String(state.toggles.includes(b.dataset.t))));
+  document.querySelectorAll('#toggles input').forEach((b) => { b.checked = state.toggles.includes(b.dataset.t); });
   document.querySelectorAll('#weights input').forEach((i) => { const w = state.weights[i.dataset.g]; i.value = Math.round(w * 100); $(`[data-o="${i.dataset.g}"]`).textContent = Math.round(w * 100) + '%'; });
   const name = cfg.profiles[state.profile].name;
   $('#mode').textContent = isCustom() ? `Custom, from ${name}` : name;
@@ -69,29 +69,24 @@ function update() {
   renderPicks(); renderChart(); renderFunnel(); renderTable();
 }
 
-function gbars(r) {
-  return `<div class="gbars">${['technical', 'fundamental', 'sentiment', 'risk'].map((g) => `<div class="gb" title="${GNAME[g]} ${Math.round(r[g])}"><span>${GSHORT[g]}</span><span class="tr"><i style="width:${Math.max(0, Math.min(100, r[g]))}%;--c:${GCOL[g]}"></i></span><span class="v">${Math.round(r[g])}</span></div>`).join('')}</div>`;
-}
-
 function renderPicks() {
   const picks = result.picks;
-  $('#res-title').textContent = picks.length === 3 ? 'Top 3' : picks.length ? `Top ${picks.length}` : 'No picks';
-  if (!picks.length) { $('#picks').innerHTML = '<div class="empty" style="grid-column:1/-1">No stock passes the checks with these settings. Turn an indicator back on or pick another profile.</div>'; return; }
+  if (!picks.length) { $('#picks').innerHTML = '<tr><td colspan="10" class="empty">No stock passes the checks with these settings.</td></tr>'; return; }
+  const n = (v) => `<td class="r g">${Math.round(v)}</td>`;
   $('#picks').innerHTML = picks.map((p, i) => {
-    const s = p.size, ok = p.status === 'ok';
-    const skip = { below_minimum: `Skipped: the position would be under $${cfg.sizing.min_order}`, invalid: 'Skipped: no valid stop', open_risk_limit: 'Skipped: total open risk would pass 5%' }[p.status];
-    return `<button type="button" class="pick" data-t="${esc(p.ticker)}" aria-pressed="${p.ticker === selected}">
-      <div class="pk-top"><div><span class="pk-n">#${i + 1}</span><div class="pk-t">${esc(p.ticker)}</div><div class="pk-name">${esc(p.name || '')}</div><div class="pk-sec">${esc(p.sector)}</div></div>
-        <div class="pk-score"><b>${Math.round(p.blend)}</b><span>score</span></div></div>
-      ${gbars(p)}
-      ${ok ? `<dl class="trade" style="margin:0"><div><dt>Entry</dt><b>${usd(p.close)}</b></div><div><dt>Stop</dt><b>${usd(p.stop)}</b></div><div><dt>Buy</dt><b>${usd(s.value, 0)}</b></div></dl>` : `<p class="skip">${skip}</p>`}
-    </button>`;
+    const ok = p.status === 'ok';
+    const skip = { below_minimum: `under $${cfg.sizing.min_order}`, invalid: 'no valid stop', open_risk_limit: 'risk limit' }[p.status];
+    return `<tr data-t="${esc(p.ticker)}" class="${p.ticker === selected ? 'sel' : ''}" tabindex="0">
+      <td>${i + 1}</td>
+      <td><b class="tk">${esc(p.ticker)}</b><span class="sub">${esc(p.name || '')} · ${esc(p.sector)}</span></td>
+      <td class="r sc">${Math.round(p.blend)}</td>${n(p.technical)}${n(p.fundamental)}${n(p.sentiment)}${n(p.risk)}
+      <td class="r">${usd(p.close)}</td><td class="r">${usd(p.stop)}</td><td class="r">${ok ? usd(p.size.value, 0) : `<span class="down">${skip}</span>`}</td></tr>`;
   }).join('');
 }
 
 function select(t, scroll = false) {
   selected = t;
-  document.querySelectorAll('.pick').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.t === t)));
+  document.querySelectorAll('#picks tr[data-t]').forEach((tr) => tr.classList.toggle('sel', tr.dataset.t === t));
   document.querySelectorAll('#rk tr[data-t]').forEach((tr) => tr.classList.toggle('sel', tr.dataset.t === t));
   renderChart();
   if (scroll) $('#chart').scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
@@ -126,7 +121,6 @@ function renderChart() {
   svgEl.innerHTML = `
     ${grid.map((v) => `<line class="grid" x1="${m.l}" x2="${W - m.r}" y1="${y(v)}" y2="${y(v)}"/>`).join('')}
     ${months.filter((_, k) => !narrow || k % 2 === 0).map((i) => `<text class="tick" x="${x(i)}" y="${H - 6}" text-anchor="middle">${new Date(dates[i] + 'T00:00:00Z').toLocaleDateString('en-GB', { month: 'short', timeZone: 'UTC' })}</text>`).join('')}
-    <path class="area" d="${area}" opacity=".55"/>
     ${spyRel ? `<path class="spy" d="${line(spyRel)}"/>` : ''}
     <path class="sma" d="${line(sma)}"/>
     <path class="px" d="${line(series)}"/>
@@ -152,11 +146,10 @@ chartRO.observe(fig);
 function renderFunnel() {
   const all = snap.universe_size, liquid = snap.rows.length, passed = result.ranked.length, picks = result.picks.length;
   const steps = [['S&P 500', all], ['Easy to trade', liquid], ['Passed the checks', passed], ['Picked', picks]];
-  $('#funnel').innerHTML = steps.map(([l, v], i) => `<div class="fn"><div class="fn-h"><span>${l}</span><b>${v}</b></div><div class="fn-bar${i === 3 ? ' last' : ''}" style="width:${Math.max(1.5, (v / all) * 100)}%"></div></div>`).join('');
+  $('#funnel').innerHTML = steps.map(([l, v]) => `<li><b>${v}</b><span>${l}</span></li>`).join('');
   const counts = {};
   [...Object.values(snap.rejects), ...Object.values(result.rejected)].forEach((r) => { counts[r] = (counts[r] || 0) + 1; });
-  $('#drops').innerHTML = '<span class="grp-l">Dropped because</span>' + Object.entries(counts).sort((a, b) => b[1] - a[1]).map(([r, c]) => `<div class="drop"><span>${esc(REASON[r] || r)}</span><span>${c}</span></div>`).join('')
-    ;
+  $('#drops').innerHTML = Object.entries(counts).sort((a, b) => b[1] - a[1]).map(([r, c]) => `<tr><td>${esc(REASON[r] || r)}</td><td class="r">${c}</td></tr>`).join('');
 }
 
 function renderTable() {
@@ -164,16 +157,14 @@ function renderTable() {
   const pickSet = new Set(result.picks.map((p) => p.ticker));
   let rows = result.ranked.filter((r) => !q || r.ticker.toLowerCase().includes(q) || (r.name || '').toLowerCase().includes(q) || (r.sector || '').toLowerCase().includes(q));
   const total = rows.length; if (!showAll && !q) rows = rows.slice(0, 15);
-  $('#rk-count').textContent = `${result.ranked.length} stocks`;
   $('#rk').innerHTML = rows.length ? rows.map((r) => {
     const ret = +r.ret_63d;
     return `<tr data-t="${esc(r.ticker)}" class="${pickSet.has(r.ticker) ? 'top' : ''}${r.ticker === selected ? ' sel' : ''}"><td class="r">${r.rank}</td><td class="tk">${esc(r.ticker)}</td><td class="nm hide-s" title="${esc(r.name)}">${esc(r.name || '')}</td><td class="hide-s">${esc(r.sector)}</td><td class="r">${r.blend.toFixed(1)}</td>
-      <td><span class="mini" title="T ${Math.round(r.technical)} · F ${Math.round(r.fundamental)} · S ${Math.round(r.sentiment)} · R ${Math.round(r.risk)}">${['technical', 'fundamental', 'sentiment', 'risk'].map((g) => `<i style="height:${Math.max(2, r[g] * 0.18)}px;--c:${GCOL[g]}"></i>`).join('')}</span></td>
       <td class="r ${ret >= 0 ? 'up' : 'down'}">${pct(ret)}</td></tr>`;
-  }).join('') : `<tr><td colspan="7" style="color:var(--muted);padding:16px 0;white-space:normal">${dropped(q)}</td></tr>`;
+  }).join('') : `<tr><td colspan="6" style="color:var(--muted);padding:16px 0;white-space:normal">${dropped(q)}</td></tr>`;
   $('#more').hidden = !!q || result.ranked.length <= 15;
   $('#more').textContent = showAll ? 'Show top 15' : `Show all ${result.ranked.length}`;
-  $('#rk-note').textContent = 'Tap a row to see its chart.';
+  $('#rk-note').textContent = 'Tap a row to see its chart. Bold rows are this week’s picks.';
 }
 
 // a search that misses the ranking says why the stock was dropped, if it was in the scan
@@ -186,14 +177,6 @@ function dropped(q) {
   return hits.map((r) => `<b style="color:var(--ink);font-weight:500">${esc(r.ticker)}</b>${r.name ? ' (' + esc(r.name) + ')' : ''} was dropped: ${esc((REASON[why[r.ticker]] || why[r.ticker]).toLowerCase())}.`).join('<br>');
 }
 
-function heroLine() {
-  const spy = snap.closes.series.SPY; if (!spy) return;
-  const s = $('#hero-bg'), W = 520, H = 300, v = spy.filter((x) => x !== null), lo = Math.min(...v), hi = Math.max(...v);
-  s.setAttribute('viewBox', `0 0 ${W} ${H}`);
-  const pts = spy.map((p, i) => (p === null ? null : [(i / (spy.length - 1)) * W, 20 + (1 - (p - lo) / (hi - lo)) * (H - 60)])).filter(Boolean);
-  const d = pts.map(([a, b], i) => (i ? 'L' : 'M') + a.toFixed(1) + ',' + b.toFixed(1)).join('');
-  s.innerHTML = `<path class="area" d="${d}L${W},${H}L0,${H}Z"/><path d="${d}"/>`;
-}
 
 // ------------------------------------------------------------------ theme + nav (same as the portfolio)
 const isDark = () => getComputedStyle(document.documentElement).getPropertyValue('--is-dark').trim() === '1';
@@ -214,7 +197,9 @@ const spyNav = new IntersectionObserver((es) => es.forEach((e) => {
 
 // ------------------------------------------------------------------ start
 try {
-  snap = await fetch('data/snapshot.json').then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); });
+  // Newest scan straight from the repo ("Scan now" refreshes it); the bundled copy is the fallback.
+  const getJson = (u) => fetch(u, { cache: 'no-cache' }).then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); });
+  snap = await getJson('https://raw.githubusercontent.com/alfandysurya/finaci-trading-bot/main/web/data/snapshot.json').catch(() => getJson('data/snapshot.json'));
   cfg = snap.config;
   const saved = store.get('scanner-settings', null);
   state = saved && cfg.profiles[saved.profile] && Array.isArray(saved.toggles) && saved.weights ? saved : profileState('balanced');
@@ -222,7 +207,8 @@ try {
   state.equity = +saved?.equity >= 100 ? +saved.equity : cfg.start_equity;
   $('#equity').value = state.equity;
   $('#asof').textContent = `Prices to ${fmtDate(snap.data_through)}`;
-    buildControls(); heroLine(); update();
+  $('#meta').textContent = `${snap.universe_size} stocks scanned. Paper only, not financial advice.`;
+    buildControls(); update();
 } catch (e) {
   $('#asof').innerHTML = '<span class="err">The latest scan could not be loaded.</span>';
   $('#picks').innerHTML = '<div class="empty" style="grid-column:1/-1">The scan data is missing. Try again later.</div>';
