@@ -1,0 +1,85 @@
+name: Scan now
+
+# Runs every Monday 05:17 WIB (Sunday 22:17 UTC, after the US week closes), and any time from
+# Actions tab -> "Scan now" -> "Run workflow". Refreshes web/data/snapshot.json,
+# which alfandysurya.github.io/stock-screener/ reads directly from this repo.
+# Needs no secrets, places no orders and never touches scanner_state/.
+
+on:
+  schedule:
+    - cron: "17 22 * * 0"
+  workflow_dispatch:
+    inputs:
+      as_of:
+        description: "Optional as-of date (YYYY-MM-DD); leave empty for the last completed US session"
+        required: false
+        default: ""
+
+permissions:
+  contents: write
+
+concurrency:
+  group: scanner-state
+  cancel-in-progress: false
+
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: astral-sh/setup-uv@v5
+
+      - name: Install dependencies
+        run: uv sync --frozen
+
+      - name: Pick the as-of date
+        id: asof
+        env:
+          AS_OF: ${{ inputs.as_of }}
+        run: |
+          if [ -z "$AS_OF" ]; then
+            # During the US session, today's bar is still moving: use yesterday instead.
+            set -- $(TZ=America/New_York date '+%u %H%M')
+            dow=$1; hm=$((10#$2))
+            if [ "$dow" -le 5 ] && [ "$hm" -ge 930 ] && [ "$hm" -le 1615 ]; then
+              AS_OF=$(TZ=America/New_York date -d yesterday '+%Y-%m-%d')
+            else
+              AS_OF=$(TZ=America/New_York date '+%Y-%m-%d')
+            fi
+          fi
+          case "$AS_OF" in
+            [0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]) ;;
+            *) echo "as_of must be YYYY-MM-DD" >&2; exit 1 ;;
+          esac
+          echo "as_of=$AS_OF" >> "$GITHUB_OUTPUT"
+
+      - name: Export the web snapshot
+        env:
+          AS_OF: ${{ steps.asof.outputs.as_of }}
+        run: uv run python -m scanner export-web --as-of "$AS_OF"
+
+      - name: Commit the snapshot
+        env:
+          AS_OF: ${{ steps.asof.outputs.as_of }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          cp web/data/snapshot.json "$RUNNER_TEMP/snapshot.json"
+          # The snapshot is generated, so the newest one always wins: rebuild the commit on
+          # top of the latest main instead of merging (other jobs push state to main too).
+          for attempt in 1 2 3; do
+            git fetch origin main
+            git reset --hard origin/main
+            mkdir -p web/data
+            cp "$RUNNER_TEMP/snapshot.json" web/data/snapshot.json
+            git add web/data/snapshot.json
+            if git diff --cached --quiet; then echo "snapshot unchanged"; exit 0; fi
+            git commit -m "scan: refresh web snapshot ($AS_OF)"
+            if git push origin HEAD:main; then exit 0; fi
+            sleep 5
+          done
+          echo "could not push the snapshot" >&2
+          exit 1
+
