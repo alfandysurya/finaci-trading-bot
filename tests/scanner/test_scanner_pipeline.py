@@ -13,6 +13,8 @@ from scanner.ledger import COLUMNS, read_ledger, write_ledger
 from trader.data import synthetic_prices
 
 BASE_CFG = load_scanner_config()
+# Tests assume a 1000 account whatever the user sets in scanner.yaml.
+BASE_CFG["paper_account"] = {**BASE_CFG["paper_account"], "start_equity": 1000}
 AS_OF = pd.Timestamp("2026-10-30")  # a Friday
 TICKERS = [f"T{i:02d}" for i in range(12)]
 SECTORS = ["Energy", "Health Care", "Industrials", "Utilities"]
