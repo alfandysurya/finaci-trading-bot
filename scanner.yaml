@@ -39,7 +39,7 @@ toggles: [sma_trend, rsi, macd, volume, valuation_pe, ev_ebitda, fcf_yield, peg,
           forward_pe, roe, debt_equity, analyst]
 
 paper_account:
-  start_equity: 1000  # set to your real account size
+  start_equity: 500
 
 archive:
   drive_folder_env: DRIVE_FOLDER_ID
