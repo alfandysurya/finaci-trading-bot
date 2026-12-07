@@ -1,5 +1,7 @@
 {
-  "last_weekly_pick_date": "2026-12-04",
+  "last_weekly_pick_date": "2026-12-07",
   "peak_equity": 504.4536679555466,
-  "undelivered": []
+  "undelivered": [
+    "Weekly picks\nProfile: Balanced | config 0e1c88de\n\n1. MDLZ (Consumer Staples) blend 63.6\n   technical 52 | fundamental 61 | sentiment 67 | risk 82\n   entry ref 66.53 | stop 63.94\n   qty 1.5165 | value 100.89 | risk 3.92\n   why: rsi 87; peg 85; eps_growth 84\n\nSkipped:\n- FOXA: open risk limit reached\n- NUE: open risk limit reached\n\nPAPER ONLY - not financial advice"
+  ]
 }
