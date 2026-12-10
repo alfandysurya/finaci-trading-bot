@@ -1,3 +1,5 @@
+<p align="center"><img src="docs/icon.svg" alt="finaci-trading-bot logo" width="96" height="96"></p>
+
 # Pluang semi-auto trader
 
 A paper-first US stock assistant. Python scores stocks and proposes trades, and you decide what
@@ -127,3 +129,6 @@ Add `--synthetic` to any command to run on generated data without internet.
 4. **Scheduling:** run `daily` automatically after US close and push the proposal summary to your phone.
 
 _Not financial advice. Paper-check every proposal for a few weeks before committing real money._
+
+## License
+[MIT](LICENSE)
