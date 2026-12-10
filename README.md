@@ -127,3 +127,6 @@ Add `--synthetic` to any command to run on generated data without internet.
 4. **Scheduling:** run `daily` automatically after US close and push the proposal summary to your phone.
 
 _Not financial advice. Paper-check every proposal for a few weeks before committing real money._
+
+## License
+[MIT](LICENSE)
