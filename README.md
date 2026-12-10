@@ -1,3 +1,5 @@
+<p align="center"><img src="docs/icon.svg" alt="finaci-trading-bot logo" width="96" height="96"></p>
+
 # Pluang semi-auto trader
 
 A paper-first US stock assistant. Python scores stocks and proposes trades, and you decide what
