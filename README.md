@@ -1,19 +1,77 @@
 <p align="center"><img src="docs/icon.svg" alt="finaci-trading-bot logo" width="96" height="96"></p>
-
-# Pluang semi-auto trader
-
-A paper-first US stock assistant. Python scores stocks and proposes trades, and you decide what
-to do. Nothing in this repo can place a Pluang order.
+<h1 align="center">Pluang semi-auto trader</h1>
+<p align="center"><strong>A paper-first US stock assistant.</strong> Python scores stocks and proposes trades, and you decide what
+to do. Nothing in this repo can place a Pluang order.</p>
+<p align="center">
+  <a href="https://github.com/alfandysurya/finaci-trading-bot/actions/workflows/scanner-weekly.yml"><img alt="Weekly scan" src="https://github.com/alfandysurya/finaci-trading-bot/actions/workflows/scanner-weekly.yml/badge.svg"></a>
+  <a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/badge/license-MIT-blue"></a>
+  <img alt="Python 3.11+" src="https://img.shields.io/badge/python-3.11%2B-3776ab">
+</p>
+<p align="center"><a href="#quick-start">Quick start</a> · <a href="#setup">Setup</a> · <a href="#workflow">Workflow</a> · <a href="scanner/README.md">Telegram scanner guide</a></p>
 
 ## Project status
 
 | Part | Status |
 |---|---|
-| Fixed-rule proposals, `validate` gate, fees and data safety checks | **Built**: 17 tests pass |
+| Fixed-rule proposals, `validate` gate, fees and data safety checks (`trader/`) | **Built** |
 | Current strategy | **Not approved for real money** (`PAPER ONLY`) |
-| Stock scanner and technical, fundamental, sentiment and risk scores | Designed in part, not built |
-| Telegram bot, paper records and performance reports | Not built |
-| Claude scheduled task | Planned for the prototype, not set up |
+| Stock scanner with technical, fundamental, sentiment and risk scores (`scanner/`) | **Built** |
+| Telegram picks and summaries, paper ledger, Google Drive and Sheets records | **Built**, runs on GitHub Actions |
+| Portfolio page snapshot (`web/`) | **Built**, refreshed weekly by the "Scan now" workflow |
+
+## Quick start
+
+```bash
+git clone https://github.com/alfandysurya/finaci-trading-bot.git
+cd finaci-trading-bot
+uv sync                                                  # Python and locked dependencies in .venv
+uv run pytest -q                                         # offline test suite
+uv run python -m trader.cli daily --synthetic            # offline proposal on generated prices
+```
+
+The last line writes `proposals/proposals_<date>.json` and `.md` from made-up prices, so you can see the output
+without internet or keys. Delete them afterwards, or `git checkout proposals/`.
+
+## Setup
+
+### Prerequisites
+
+| Tool | Version | Needed for |
+|---|---|---|
+| [uv](https://docs.astral.sh/uv/getting-started/installation/) | any recent | installs Python 3.11+ and the locked dependencies |
+| [Node.js](https://nodejs.org/) | 18 or newer | one test that runs `web/js/scan.js` against the Python scores |
+| Internet | | real prices (Yahoo Finance) and the S&P 500 list (Wikipedia) |
+
+### Configure
+
+| File | What to set |
+|---|---|
+| `config.yaml` | the monthly trader. `universe.tickers`: only tickers you've checked are tradable on Pluang. `portfolio.equity_usd`: the amount you'll allocate. `costs.fee_rate`: `0.0020` if you're a Pluang Plus member. |
+| `scanner.yaml` | the weekly scanner. `paper_account.start_equity`: your real account size, so sizes make sense. Profiles, gates and sizing too. |
+| `holdings.yaml` | optional, your current positions for `daily`. Start from `holdings.example.yaml`. |
+
+The scanner reads its keys from environment variables. On GitHub they are repository secrets; to run it on your own
+computer, copy `.env.example` to `.env` (git-ignored), fill it in and load it with `set -a; . ./.env; set +a`.
+
+| Variable | Needed for |
+|---|---|
+| `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID` | `weekly` and `daily` without `--dry-run` |
+| `GOOGLE_SERVICE_ACCOUNT_JSON`, `DRIVE_FOLDER_ID` | the Drive archive and `check-drive` |
+| `SHEET_ID` | the Google Sheet mirror (optional) |
+
+How to get each one: [scanner/README.md](scanner/README.md), steps 1 to 5.
+
+### Run
+
+| Command | What it does |
+|---|---|
+| `uv run python -m trader.cli validate` | checks the monthly portfolio against SPY; decides `PAPER ONLY` |
+| `uv run python -m trader.cli daily --holdings holdings.yaml` | this month's proposals |
+| `uv run python -m scanner weekly --dry-run` | the week's top picks, printed to the console; no Telegram, Google or state changes |
+| `uv run python -m scanner check-drive` | checks that the service account can write to the Drive folder |
+| `uv run python -m scanner export-web` | rebuilds `web/data/snapshot.json` for the portfolio page |
+
+To use the scanner for real on GitHub Actions, follow [scanner/README.md](scanner/README.md) from the start.
 
 ## Product plan
 
@@ -49,29 +107,9 @@ trades are tracked separately.
 
 ### Hosting
 
-The prototype will use Claude scheduled tasks, which run the Python commands from a copy of this repo.
-The official records need storage outside the temporary run, and the task's network access must allow
-the data and Telegram sites. If the prototype is good enough, the bot moves to a VPS.
-
-### Telegram setup
-
-Copy `.env.example` to `.env`, then fill in the bot token, group chat ID and your user ID. Never commit
-`.env`. Only the owner user ID may use trade buttons or settings.
-
-See [the project tracker](docs/PROJECT_TRACKER.md) for current tasks.
-
-## Setup
-
-```bash
-uv sync                                  # creates .venv and installs locked dependencies
-uv run pytest -q                         # 17 tests, runs offline
-```
-
-Edit `config.yaml` first. The settings to check:
-
-- `universe.tickers`: keep only tickers you've checked are tradable on Pluang.
-- `portfolio.equity_usd`: the amount you'll allocate.
-- `costs.fee_rate`: use `0.0020` if you're a Pluang Plus member.
+The scanner runs on GitHub Actions: `scanner-weekly` (Sunday 22:00 UTC), `scanner-daily` (weekdays 21:30 UTC) and
+`Scan now` (Monday 05:17 WIB, or by hand). Each run commits its paper record to `scanner_state/`; the bulk archive goes
+to Google Drive. See [the project tracker](docs/PROJECT_TRACKER.md) for current tasks.
 
 ## Workflow
 
@@ -103,7 +141,8 @@ orders yourself in the Pluang app from the `.md` file.
 
 `walkforward` still works for research, but trading no longer depends on it.
 
-Add `--synthetic` to any command to run on generated data without internet.
+Add `--synthetic` to `daily`, `propose` or `walkforward` to run on generated data without internet. `validate` refuses it,
+because it decides whether real money is allowed.
 
 ## Design choices
 
