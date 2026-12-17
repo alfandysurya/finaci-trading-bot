@@ -1,7 +1,7 @@
-<p align="center"><img src="docs/icon.svg" alt="finaci-trading-bot logo" width="96" height="96"></p>
-<h1 align="center">Pluang semi-auto trader</h1>
-<p align="center"><strong>A paper-first US stock assistant.</strong> Python scores stocks and proposes trades, and you decide what
-to do. Nothing in this repo can place a Pluang order.</p>
+<p align="center"><img src="docs/icon.svg" alt="finaci-trading-bot stock screener logo" width="96" height="96"></p>
+<h1 align="center">finaci-trading-bot: Pluang semi-auto stock trader</h1>
+<p align="center">A paper-first US stock screener and trading assistant in Python. It backtests rules, scores stocks and
+proposes trades, and you decide what to do. Nothing in this repo can place a Pluang order.</p>
 <p align="center">
   <a href="https://github.com/alfandysurya/finaci-trading-bot/actions/workflows/scanner-weekly.yml"><img alt="Weekly scan" src="https://github.com/alfandysurya/finaci-trading-bot/actions/workflows/scanner-weekly.yml/badge.svg"></a>
   <a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/badge/license-MIT-blue"></a>
@@ -168,6 +168,15 @@ because it decides whether real money is allowed.
 4. **Scheduling:** run `daily` automatically after US close and push the proposal summary to your phone.
 
 _Not financial advice. Paper-check every proposal for a few weeks before committing real money._
+
+## More projects
+
+Other open-source projects by [@alfandysurya](https://github.com/alfandysurya):
+
+- [Nihongo Dojo](https://github.com/alfandysurya/nihongo-dojo): JLPT N5/N4 Japanese study app (kana, kanji, vocabulary) with spaced repetition ([live](https://alfandysurya.github.io/nihongo-dojo/)).
+- [clam](https://github.com/alfandysurya/clam): run two Claude Code accounts on one computer and move chats between them.
+- [Inside the Digit Machine](https://github.com/alfandysurya/digit-machine-explainer): interactive CNN explainer: draw a digit and watch a neural network read it ([live](https://alfandysurya.github.io/digit-machine-explainer/)).
+- [Pockéd](https://github.com/alfandysurya/pocked): payday budgeting PWA for households, built with React and Supabase ([live](https://alfandysurya.github.io/pocked/)).
 
 ## License
 [MIT](LICENSE)
