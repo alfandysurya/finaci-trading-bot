@@ -1,9 +1,9 @@
-<p align="center"><img src="docs/icon.svg" alt="finaci-trading-bot logo" width="96" height="96"></p>
+<p align="center"><img src="docs/icon.svg" alt="finaci-trading-bot stock screener logo" width="96" height="96"></p>
 
-# Pluang semi-auto trader
+# finaci-trading-bot: Pluang semi-auto stock trader
 
-A paper-first US stock assistant. Python scores stocks and proposes trades, and you decide what
-to do. Nothing in this repo can place a Pluang order.
+A paper-first US stock screener and trading assistant in Python. It backtests rules, scores stocks and
+proposes trades, and you decide what to do. Nothing in this repo can place a Pluang order.
 
 ## Project status
 
@@ -129,6 +129,15 @@ Add `--synthetic` to any command to run on generated data without internet.
 4. **Scheduling:** run `daily` automatically after US close and push the proposal summary to your phone.
 
 _Not financial advice. Paper-check every proposal for a few weeks before committing real money._
+
+## More projects
+
+Other open-source projects by [@alfandysurya](https://github.com/alfandysurya):
+
+- [Nihongo Dojo](https://github.com/alfandysurya/nihongo-dojo): JLPT N5/N4 Japanese study app (kana, kanji, vocabulary) with spaced repetition ([live](https://alfandysurya.github.io/nihongo-dojo/)).
+- [clam](https://github.com/alfandysurya/clam): run two Claude Code accounts on one computer and move chats between them.
+- [Inside the Digit Machine](https://github.com/alfandysurya/digit-machine-explainer): interactive CNN explainer: draw a digit and watch a neural network read it ([live](https://alfandysurya.github.io/digit-machine-explainer/)).
+- [Pockéd](https://github.com/alfandysurya/pocked): payday budgeting PWA for households, built with React and Supabase ([live](https://alfandysurya.github.io/pocked/)).
 
 ## License
 [MIT](LICENSE)
